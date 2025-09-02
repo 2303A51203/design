@@ -3,279 +3,97 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Factory Method — Demo (Users / Products)</title>
+  <title>Food Delivery App – User Creation Example</title>
   <style>
-    :root {
-      --bg: #0f1222;
-      --card: #141832;
-      --muted: #8fa1ff;
-      --text: #e8eaf6;
-      --accent: #7c93ff;
-      --accent-2: #6ee7b7;
-      --border: #2a2f57;
-      --shadow: 0 10px 30px rgba(0,0,0,.25);
-      --radius: 16px;
-    }
-    * { box-sizing: border-box; }
     body {
-      margin: 0; font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
-      background: radial-gradient(1200px 600px at 20% 0%, #1b1f3f 0%, var(--bg) 60%);
-      color: var(--text);
+      font-family: Arial, sans-serif;
+      background: #f4f4f4;
+      margin: 0;
+      padding: 0;
     }
-    header { padding: 32px 24px 16px; text-align: center; }
-    header h1 { margin: 0 0 10px; font-size: 28px; letter-spacing: .4px; }
-    header p { margin: 0; opacity: .85; }
-
-    .container { max-width: 1080px; margin: 0 auto; padding: 20px; }
-    .grid { display: grid; grid-template-columns: 1.2fr .8fr; gap: 20px; }
-    @media (max-width: 900px) {
-      .grid { grid-template-columns: 1fr; }
+    header {
+      background: #4CAF50;
+      color: white;
+      padding: 20px;
+      text-align: center;
     }
-
-    .card { background: linear-gradient(180deg, rgba(255,255,255,.02), rgba(255,255,255,.01));
-            border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow);
-            overflow: hidden; }
-    .card h2 { margin: 0; font-size: 18px; padding: 16px 18px; border-bottom: 1px solid var(--border); background: #121634; }
-    .card .content { padding: 18px; }
-
-    .controls { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
-    @media (max-width: 700px) { .controls { grid-template-columns: 1fr; } }
-
-    label { font-size: 13px; display: block; margin-bottom: 6px; opacity: .9; }
-    select, button, input[type="text"] {
-      width: 100%; padding: 12px 13px; border-radius: 12px; border: 1px solid var(--border);
-      background: #0f1430; color: var(--text); outline: none; transition: border .2s ease, transform .02s;
+    .container {
+      max-width: 800px;
+      margin: 30px auto;
+      background: white;
+      padding: 20px;
+      border-radius: 8px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
     }
-    select:focus, input:focus { border-color: var(--muted); }
-    button { cursor: pointer; border: 1px solid transparent; background: linear-gradient(90deg, var(--accent), #9aa8ff); color: #0b1130; font-weight: 700; }
-    button:active { transform: translateY(1px); }
-    .btn-ghost { background: transparent; color: var(--text); border-color: var(--border); }
-
-    .log { background: #0b1030; border: 1px dashed var(--border); border-radius: 12px; padding: 12px; height: 200px; overflow: auto; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; font-size: 13px; }
-
-    .pill { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--border); background: #0f1537; padding: 6px 10px; border-radius: 999px; font-size: 12px; }
-    .pill b { color: var(--accent-2); }
-
-    .code { background: #0c1233; border: 1px solid var(--border); color: #e5e7ff; padding: 14px; border-radius: 12px; overflow-x: auto; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; font-size: 13px; }
-
-    .kbd { padding: 2px 8px; border-radius: 6px; border: 1px solid var(--border); background: #0e1440; font-family: inherit; font-size: 12px; }
-    footer { text-align: center; opacity: .75; padding: 24px; }
-    a { color: var(--accent-2); text-decoration: none; }
+    h2 {
+      color: #333;
+    }
+    label {
+      display: block;
+      margin: 10px 0 5px;
+    }
+    select, button {
+      padding: 10px;
+      width: 100%;
+      margin-bottom: 15px;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+    }
+    button {
+      background: #4CAF50;
+      color: white;
+      cursor: pointer;
+      font-size: 16px;
+    }
+    button:hover {
+      background: #45a049;
+    }
+    .output {
+      background: #f9f9f9;
+      border: 1px solid #ddd;
+      padding: 15px;
+      border-radius: 5px;
+      min-height: 50px;
+    }
   </style>
 </head>
 <body>
   <header>
-    <h1>Factory Method — Users & Products</h1>
-    <p>Create different objects dynamically (without scattering <span class="kbd">new</span> everywhere).</p>
+    <h1>Food Delivery App – User Creation</h1>
+    <p>Create different user roles dynamically</p>
   </header>
 
   <div class="container">
-    <div class="grid">
-      <!-- Playground -->
-      <section class="card">
-        <h2>Interactive Playground</h2>
-        <div class="content">
-          <div class="controls">
-            <div>
-              <label for="domain">App Domain</label>
-              <select id="domain">
-                <option value="ecom">E‑commerce</option>
-                <option value="food">Food Delivery</option>
-                <option value="bank">Banking</option>
-                <option value="ride">Ride‑Hailing</option>
-              </select>
-            </div>
-            <div>
-              <label for="type">Type</label>
-              <select id="type"></select>
-            </div>
-            <div style="display:flex; gap:8px; align-items:flex-end;">
-              <button id="createBtn" title="Create one instance via Factory">Create</button>
-              <button id="createManyBtn" class="btn-ghost" title="Create many via one loop">Create Many</button>
-            </div>
-          </div>
+    <h2>Select User Type</h2>
+    <label for="userType">Choose a user role:</label>
+    <select id="userType">
+      <option value="Customer">Customer</option>
+      <option value="Delivery Partner">Delivery Partner</option>
+      <option value="Restaurant">Restaurant</option>
+    </select>
+    <button onclick="createUser()">Create User</button>
 
-          <div style="margin-top:16px; display:flex; gap:10px; flex-wrap:wrap;">
-            <span class="pill">Factory <b>centralizes</b> creation</span>
-            <span class="pill">Add new class → update <b>one</b> place</span>
-            <span class="pill">Client has <b>zero</b> <code>new</code> keywords</span>
-          </div>
-
-          <h3 style="margin:18px 0 8px;">Result</h3>
-          <div id="result" class="log" aria-live="polite"></div>
-        </div>
-      </section>
-
-      <!-- Explanation -->
-      <aside class="card">
-        <h2>How the Factory Method helps</h2>
-        <div class="content">
-          <ul>
-            <li><b>Encapsulates</b> object creation in one place (the Factory).</li>
-            <li>Client asks for a type → <b>gets the right object</b>.</li>
-            <li><b>Extensible</b>: add a new class/type without touching calling code.</li>
-          </ul>
-
-          <div style="margin-top:14px;">
-            <div class="code"><pre>// Client code (no <span style="color:#6ee7b7">new</span> scattered):
-const obj = Factory.create("electronics");
-obj.details(); // works regardless of which class it is</pre></div>
-          </div>
-
-          <p style="margin-top:14px;">Below are the four factories used by the playground →</p>
-        </div>
-      </aside>
-    </div>
-
-    <!-- Collapsible source (for students) -->
-    <section class="card" style="margin-top:20px;">
-      <h2>Source Code (JS classes + Factories)</h2>
-      <div class="content">
-        <details open>
-          <summary><b>Open/Close</b> full implementation</summary>
-          <div class="code" style="margin-top:12px;">
-<pre id="src"></pre>
-          </div>
-        </details>
-      </div>
-    </section>
-
-    <footer>
-      Built for the Tuesday Batch — Factory Method practice. Export this file and submit.
-    </footer>
+    <h2>Result:</h2>
+    <div class="output" id="result"></div>
   </div>
 
   <script>
-    /**
-     * Base classes (simulating interfaces)
-     */
-    class Describable { details() { return ""; } }
+    function createUser() {
+      const userType = document.getElementById('userType').value;
+      let message = '';
 
-    // --------- E‑commerce Products ---------
-    class Electronics extends Describable { details() { return "Electronics → Phones, Laptops, TVs"; } }
-    class Clothing   extends Describable { details() { return "Clothing → Shirts, Jeans, Jackets"; } }
-    class Books      extends Describable { details() { return "Books → Fiction, Non‑fiction, Comics"; } }
-
-    class ProductFactory {
-      static create(type) {
-        switch ((type||"").toLowerCase()) {
-          case "electronics": return new Electronics();
-          case "clothing":    return new Clothing();
-          case "books":       return new Books();
-          default: throw new Error(`Unknown product type: ${type}`);
-        }
+      if (userType === 'Customer') {
+        message = 'Customer created: Can browse food, place orders, and make payments.';
+      } else if (userType === 'Delivery Partner') {
+        message = 'Delivery Partner created: Can pick up and deliver food orders.';
+      } else if (userType === 'Restaurant') {
+        message = 'Restaurant created: Can add menus, accept orders, and manage inventory.';
+      } else {
+        message = 'Unknown user type selected.';
       }
+
+      document.getElementById('result').innerText = message;
     }
-
-    // --------- Food Delivery Users ---------
-    class Customer         extends Describable { details() { return "Customer → places orders & rates"; } }
-    class DeliveryPartner  extends Describable { details() { return "DeliveryPartner → picks & delivers"; } }
-    class Restaurant       extends Describable { details() { return "Restaurant → prepares items"; } }
-
-    class UserFactory {
-      static create(type) {
-        switch ((type||"").toLowerCase()) {
-          case "customer":         return new Customer();
-          case "deliverypartner":  return new DeliveryPartner();
-          case "restaurant":       return new Restaurant();
-          default: throw new Error(`Unknown user type: ${type}`);
-        }
-      }
-    }
-
-    // --------- Banking Accounts ---------
-    class SavingsAccount extends Describable { details() { return "SavingsAccount → interest‑bearing"; } }
-    class CurrentAccount extends Describable { details() { return "CurrentAccount → high transaction limits"; } }
-    class LoanAccount    extends Describable { details() { return "LoanAccount → repayment schedule"; } }
-
-    class AccountFactory {
-      static create(type) {
-        switch ((type||"").toLowerCase()) {
-          case "savings": return new SavingsAccount();
-          case "current": return new CurrentAccount();
-          case "loan":    return new LoanAccount();
-          default: throw new Error(`Unknown account type: ${type}`);
-        }
-      }
-    }
-
-    // --------- Ride‑Hailing ---------
-    class Mini  extends Describable { details() { return "Mini → budget hatchback"; } }
-    class Sedan extends Describable { details() { return "Sedan → comfy 4‑seater"; } }
-    class SUV   extends Describable { details() { return "SUV → spacious 6‑7 seater"; } }
-    class Auto  extends Describable { details() { return "Auto → three‑wheeler"; } }
-
-    class RideFactory {
-      static create(type) {
-        switch ((type||"").toLowerCase()) {
-          case "mini":  return new Mini();
-          case "sedan": return new Sedan();
-          case "suv":   return new SUV();
-          case "auto":  return new Auto();
-          default: throw new Error(`Unknown ride type: ${type}`);
-        }
-      }
-    }
-
-    // --------- UI wiring ---------
-    const domainSelect = document.getElementById('domain');
-    const typeSelect = document.getElementById('type');
-    const resultEl = document.getElementById('result');
-    const srcEl = document.getElementById('src');
-
-    const OPTIONS = {
-      ecom: ["electronics", "clothing", "books"],
-      food: ["customer", "deliveryPartner", "restaurant"],
-      bank: ["savings", "current", "loan"],
-      ride: ["mini", "sedan", "suv", "auto"],
-    };
-
-    const FACTORIES = {
-      ecom: ProductFactory,
-      food: UserFactory,
-      bank: AccountFactory,
-      ride: RideFactory,
-    };
-
-    function renderTypes(domain) {
-      const types = OPTIONS[domain] || [];
-      typeSelect.innerHTML = types.map(t => `<option value="${t}">${t}</option>`).join("");
-    }
-
-    function log(line) {
-      const at = new Date().toLocaleTimeString();
-      resultEl.insertAdjacentHTML('afterbegin', `[${at}] ${line}<br/>`);
-    }
-
-    function createOnce() {
-      const domain = domainSelect.value; const type = (typeSelect.value||"");
-      const Factory = FACTORIES[domain];
-      try {
-        const obj = Factory.create(type);
-        log(`✔️ Created <strong>${obj.constructor.name}</strong> via <em>${Factory.name}.create()</em> → <code>${obj.details()}</code>`);
-      } catch (e) {
-        log(`❌ ${e.message}`);
-      }
-    }
-
-    function createMany() {
-      const domain = domainSelect.value; const Factory = FACTORIES[domain];
-      const types = OPTIONS[domain];
-      const created = types.map(t => Factory.create(t)); // one loop, zero "new" keywords in client
-      created.forEach(o => log(`↳ ${o.constructor.name} → ${o.details()}`));
-      log(`<em>All objects above created by ONE loop using the Factory.</em>`);
-    }
-
-    // Populate initial UI
-    renderTypes(domainSelect.value);
-
-    // Bind actions
-    document.getElementById('createBtn').addEventListener('click', createOnce);
-    document.getElementById('createManyBtn').addEventListener('click', createMany);
-    domainSelect.addEventListener('change', (e) => renderTypes(e.target.value));
-
-    // Dump source for students
-    srcEl.textContent = `// --- Minimal Factory example (E‑commerce) ---\nclass ProductFactory {\n  static create(type) {\n    switch(type){\n      case 'electronics': return new Electronics();\n      case 'clothing':    return new Clothing();\n      case 'books':       return new Books();\n      default: throw new Error('Unknown product type');\n    }\n  }\n}\n\n// --- Food Delivery ---\nclass UserFactory { /* ...see full code above... */ }\n\n// --- Banking ---\nclass AccountFactory { /* ... */ }\n\n// --- Ride‑Hailing ---\nclass RideFactory { /* ... */ }`;
   </script>
 </body>
 </html>
